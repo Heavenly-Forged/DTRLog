@@ -4,344 +4,299 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DTR Dashboard</title>
-    <link rel="icon" type="image/png" href="/static/img/WebLogo.jpg">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = { darkMode: 'class' }</script>
+    <link rel="icon" type="image/png" href="/static/img/icon-48.png?v=auto">
+    <link rel="apple-touch-icon" href="/static/img/icon-192.png?v=auto">
     <script>
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark')
-        } else {
-            document.documentElement.classList.remove('dark')
-        }
+        // Runs before first paint so the page never flashes the wrong theme.
+        document.documentElement.classList.toggle('dark', localStorage.theme ? localStorage.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
     </script>
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/vendor/flatpickr.min.css?v=auto">
+    <link rel="stylesheet" href="/static/css/app.css?v=auto">
+    <script src="/static/vendor/flatpickr.min.js?v=auto" defer></script>
+    <script src="/static/js/export.js?v=auto" defer></script>
+    <script src="/static/js/app.js?v=auto" defer></script>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 antialiased p-4 md:p-8 transition-colors duration-300">
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 antialiased">
 
-<div class="max-w-6xl mx-auto">
-    <!-- Header: Profile, Actions & Settings -->
-    <header class="mb-8 no-print glass dark:bg-slate-800/90 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col lg:flex-row justify-between items-center gap-6">
-        <div class="flex items-center gap-4 w-full lg:w-auto shrink-0">
-            <img id="userAvatar" class="w-14 h-14 rounded-full ring-2 ring-slate-100 dark:ring-slate-700 shadow-sm" src="" alt="Avatar">
-            <div>
-                <div class="font-bold text-lg text-slate-900 dark:text-white" id="userName">Loading...</div>
-                <div class="text-sm font-medium text-slate-500 dark:text-slate-400" id="headerInternTitle">Intern</div>
+<!-- Icons, reused with <use href="#i-..."> -->
+<svg class="hidden" aria-hidden="true">
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3M3 11h18M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zM14 3v5h5M12 11v6m-3-3l3 3 3-3"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM5 21a7 7 0 0114 0"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.4 6.4l-.7-.7M6.3 6.3l-.7-.7m12.8 0l-.7.7M6.3 17.7l-.7.7M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.4 15.4A9 9 0 018.6 3.6 9 9 0 1020.4 15.4z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 12H4m0 0l4-4m-4 4l4 4M10 4h8a2 2 0 012 2v12a2 2 0 01-2 2h-8"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 5h13M3 10h9m-9 5h6m8-5v10m0 0l-3-3m3 3l3-3"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M17.6 3.6a2 2 0 112.8 2.8L11.8 15H9v-2.8l8.6-8.6z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M19 7l-.9 12.1a2 2 0 01-2 1.9H7.9a2 2 0 01-2-1.9L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></symbol>
+</svg>
+
+<div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-6 no-print">
+
+    <!-- Header -->
+    <header class="card p-4 sm:p-5">
+        <div class="flex items-center gap-3">
+            <img id="userAvatar" class="w-11 h-11 rounded-full bg-slate-200 dark:bg-slate-700 shrink-0" src="/static/img/icon-48.png?v=auto" alt="" width="44" height="44" referrerpolicy="no-referrer">
+            <div class="min-w-0 flex-1">
+                <div class="font-bold text-slate-900 dark:text-white truncate" id="userName">Loading…</div>
+                <div class="text-sm text-slate-500 dark:text-slate-400 truncate" id="userTitle">&nbsp;</div>
             </div>
+            <span id="syncStatus" role="status" class="hidden sm:inline text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1"></span>
+            <button onclick="openEditProfile()" class="btn-icon" title="Edit profile" aria-label="Edit profile"><svg class="icon"><use href="#i-user"/></svg></button>
+            <button onclick="toggleTheme()" class="btn-icon" title="Switch theme" aria-label="Switch between light and dark"><svg class="icon dark:hidden"><use href="#i-moon"/></svg><svg class="icon hidden dark:block"><use href="#i-sun"/></svg></button>
+            <button onclick="openModal('logoutConfirmModal')" class="btn-icon" title="Log out" aria-label="Log out"><svg class="icon"><use href="#i-logout"/></svg></button>
         </div>
-
-        <div class="flex flex-wrap md:flex-nowrap items-center gap-3 w-full lg:w-auto flex-1 justify-center lg:justify-start">
-            <button onclick="toggleModal('singleLogModal')" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-5 rounded-xl transition-all shadow-md whitespace-nowrap">Add Daily Log</button>
-            <button onclick="toggleModal('weeklyLogModal')" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-5 rounded-xl transition-all shadow-md whitespace-nowrap">Batch Entry</button>
-            <button onclick="toggleModal('printSettingsModal')" class="w-full md:w-auto bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white font-semibold py-2.5 px-5 rounded-xl transition-all shadow-md whitespace-nowrap">Export PDF</button>
-        </div>
-
-        <div class="flex gap-2 items-center flex-wrap w-full lg:w-auto shrink-0 justify-center lg:justify-end">
-            <button onclick="openEditProfile()" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold py-2 px-3 rounded-xl transition-all shadow-sm">Edit</button>
-            
-            <button onclick="toggleTheme()" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 p-2 rounded-xl transition-all shadow-sm" aria-label="Toggle Dark Mode">
-                <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                <svg class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-            </button>
-
-            <div class="flex items-center gap-1">
-                <label id="logoUploadLabel" class="cursor-pointer bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold py-2 px-3 rounded-xl transition-all shadow-sm mb-0">
-                    <span>Logo</span>
-                    <input type="file" id="logoUpload" class="hidden" accept="image/*" onchange="handleLogoUpload(event)">
-                </label>
-                <button id="removeLogoBtn" onclick="removeLogo()" class="hidden bg-red-50 dark:bg-red-900/30 text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-800/50 p-2 rounded-xl transition-all shadow-sm"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-            </div>
-            <button onclick="toggleModal('logoutConfirmModal')" class="bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 border border-slate-200 dark:border-slate-700 text-xs font-semibold py-2 px-3 rounded-xl transition-all shadow-sm">Logout</button>
+        <div class="grid grid-cols-2 sm:flex gap-2 mt-4">
+            <button onclick="openModal('singleLogModal')" class="btn btn-primary col-span-2"><svg class="icon"><use href="#i-plus"/></svg>Add daily log</button>
+            <button onclick="openModal('weeklyLogModal')" class="btn btn-soft"><svg class="icon"><use href="#i-calendar"/></svg>Batch entry</button>
+            <button onclick="openExport()" class="btn btn-soft"><svg class="icon"><use href="#i-file"/></svg>Export PDF</button>
         </div>
     </header>
 
-    <!-- OJT Progress Tracker -->
-    <div class="no-print bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 md:p-8 mb-8 flex flex-col md:flex-row gap-8 justify-between items-center">
-        <div class="w-full md:w-1/3">
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">OJT Progress</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Overall completion status</p>
-            <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700 inline-block w-full md:w-auto">
-                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide block mb-2">Target Requirement</label>
-                <input type="number" id="targetHoursInput" class="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500" oninput="updateProgressTracker()">
-            </div>
-        </div>
-        <div class="w-full md:w-2/3 flex flex-col sm:flex-row items-center gap-8">
-            <div class="relative w-40 h-40 flex items-center justify-center rounded-full shrink-0" id="circularProgressWrapper" style="background: conic-gradient(#10b981 0%, #e2e8f0 0%);">
-                <div class="absolute w-32 h-32 bg-white dark:bg-slate-800 rounded-full flex flex-col items-center justify-center">
-                    <span class="text-3xl font-black text-slate-900 dark:text-white" id="progressPercent">0%</span>
-                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1"><span id="progressHours">0h 0m</span> / <span id="progressTarget">0h</span></span>
-                </div>
-            </div>
-            <div class="flex-1 w-full">
-                <div class="flex justify-between items-end mb-3">
-                    <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Linear Progress</span>
-                    <span class="text-sm font-semibold text-emerald-600 dark:text-emerald-400" id="progressRemaining">0h remaining</span>
-                </div>
-                <div class="h-4 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                    <div class="h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out" id="linearProgressBar" style="width: 0%;"></div>
-                </div>
-
-                <!-- Whole Hours Toggle Switch -->
-                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Count Whole Hours Only (Ignore Mins)</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="wholeHoursToggle" class="sr-only peer" onchange="toggleWholeHours()">
-                        <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
-                    </label>
-                </div>
-                
-                <div class="flex justify-between items-end mt-4 pt-4 border-t border-slate-100 dark:border-slate-700">
-                    <div>
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Est. Completion Date:</span>
-                        <button onclick="openCalendarModal()" class="text-[10px] font-bold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 uppercase tracking-wider flex items-center gap-1 bg-blue-50 dark:bg-slate-700 px-2 py-1 rounded-lg transition-colors border border-blue-100 dark:border-slate-600 shadow-sm"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> Edit Schedule</button>
-                    </div>
-                    <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400" id="estimatedCompletionDate">Set target to calculate</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Search & Filter Bar -->
-    <div class="no-print flex flex-col md:flex-row gap-4 mb-8">
-        <input type="text" id="searchInput" onkeyup="filterLogs()" placeholder="Search by date (e.g. 2026-09) or week label..." class="flex-1 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all">
-        
-        <button onclick="toggleSortOrder()" id="sortBtn" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-4 px-6 rounded-2xl shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2 whitespace-nowrap">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path></svg>
-            <span id="sortBtnText">Sort: Oldest First</span>
-        </button>
-
-        <button onclick="toggleArchiveView()" id="archiveViewBtn" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-4 px-6 rounded-2xl shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2 whitespace-nowrap">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
-            <span id="archiveBtnText">View Archive</span>
-        </button>
-    </div>
-
-    <!-- Dashboard Content -->
-    <div id="dashboard-views" class="no-print space-y-8"></div>
-
-    <!-- Modals -->
-    <!-- Onboarding / Edit Profile Modal -->
-    <div id="onboardingModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl relative">
-            <button id="onboardCloseBtn" onclick="toggleModal('onboardingModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-            <h2 id="onboardModalTitle" class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Setup Profile</h2>
-            <div class="space-y-4 mb-6">
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name</label><input type="text" id="onboardName" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Position / Title</label><input type="text" id="onboardTitle" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" placeholder="e.g. IT Intern"></div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Shift Start</label><input type="text" id="onboardShiftStart" class="flatpickr-time w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Shift End</label><input type="text" id="onboardShiftEnd" class="flatpickr-time w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                </div>
-            </div>
-            <button onclick="saveOnboarding()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-colors">Save Profile</button>
-        </div>
-    </div>
-
-    <!-- Calendar & Schedule Modal -->
-    <div id="calendarModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 w-full max-w-lg shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <button onclick="toggleModal('calendarModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Schedule & Holidays</h2>
-            
-            <div class="mb-6">
-                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Your Working Days</label>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Select the days you actually report to the office.</p>
-                <div class="flex flex-wrap gap-2" id="workDaysCheckboxes"></div>
-            </div>
-
-            <div class="mb-6 pt-6 border-t border-slate-100 dark:border-slate-700">
-                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Add Multiple Date Exception (ASEAN, Typhoon, Leave)</label>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Select a date range or individual dates.</p>
-                <div class="flex flex-col sm:flex-row gap-2 mb-2">
-                    <input type="text" id="customHolDates" class="flatpickr-range flex-1 p-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" placeholder="Select single date or date range">
-                </div>
-                <div class="flex gap-2">
-                    <input type="text" id="customHolName" class="flex-1 p-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" placeholder="Event Reason (e.g. ASEAN Summit)">
-                    <button onclick="addCustomHolidays()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 rounded-xl transition-colors text-sm whitespace-nowrap">Add Dates</button>
-                </div>
-            </div>
-
+    <!-- Progress -->
+    <section class="card p-4 sm:p-6" aria-labelledby="progressHeading">
+        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <div>
-                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Recognized Exceptions & Holidays</label>
-                <ul id="holidayList" class="space-y-1 text-sm max-h-40 overflow-y-auto bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700 p-3 rounded-xl"></ul>
+                <h1 id="progressHeading" class="text-sm font-semibold text-slate-500 dark:text-slate-400">OJT progress</h1>
+                <p class="mt-1"><span id="progressHours" class="text-3xl font-bold tabular-nums text-slate-900 dark:text-white">0h</span>
+                    <span id="progressTarget" class="text-slate-500 dark:text-slate-400"></span></p>
             </div>
-            
-            <div class="mb-6 pt-6 border-t border-slate-100 dark:border-slate-700">
-                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Grace Period (Minutes)</label>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Buffer time for late arrivals (e.g. 15 mins for 7:30 AM shift).</p>
-                <input type="number" id="gracePeriodInput" min="0" max="60" value="0" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white">
+            <label class="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">Target hours
+                <input type="number" id="targetHoursInput" min="0" step="any" inputmode="decimal" placeholder="e.g. 300" class="input !w-28" oninput="onTargetInput()">
+            </label>
+        </div>
+        <div class="mt-4 h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+            <div id="progressBar" class="h-full w-full origin-left rounded-full bg-emerald-500 transition-transform duration-500" style="transform: scaleX(0)"></div>
+        </div>
+        <div class="mt-2 flex justify-between text-sm font-semibold">
+            <span id="progressPercent" class="text-emerald-700 dark:text-emerald-400">0%</span>
+            <span id="progressRemaining" class="text-slate-500 dark:text-slate-400"></span>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="text-slate-500 dark:text-slate-400">Estimated completion</span>
+                <strong id="estimatedCompletionDate" class="text-slate-900 dark:text-white">Set a target first</strong>
+                <button onclick="openCalendarModal()" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline py-1">Edit schedule</button>
             </div>
-
-            <button onclick="saveCalendarSettings()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-colors mt-6 shadow-md">Save Settings</button>
+            <label class="flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-300">
+                <input type="checkbox" id="wholeHoursToggle" class="check" onchange="toggleWholeHours(this.checked)">Count whole hours only
+            </label>
         </div>
+    </section>
+
+    <!-- Search, sort, archive -->
+    <div class="grid grid-cols-2 sm:flex gap-2">
+        <input type="search" id="searchInput" oninput="onSearch()" aria-label="Search logs" placeholder="Search a week or date, e.g. Sep 2026" class="input col-span-2 sm:flex-1">
+        <button onclick="toggleSortOrder()" class="btn btn-soft"><svg class="icon"><use href="#i-sort"/></svg><span id="sortBtnText">Oldest first</span></button>
+        <button onclick="toggleArchiveView()" class="btn btn-soft"><svg class="icon"><use href="#i-archive"/></svg><span id="archiveBtnText">View archive</span></button>
     </div>
 
-    <!-- Edit Week Shift Override Modal -->
-    <div id="editWeekModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl relative">
-            <button onclick="toggleModal('editWeekModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Edit Week Shift</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">Override default shift hours for <span id="targetWeekName" class="font-bold text-slate-700 dark:text-slate-200"></span></p>
-            <input type="hidden" id="editWeekNameInput">
-            <div class="space-y-4 mb-6">
-                <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Custom Start</label><input type="text" id="weekShiftStart" class="flatpickr-time w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" placeholder="08:00 AM"></div>
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Custom End</label><input type="text" id="weekShiftEnd" class="flatpickr-time w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" placeholder="05:00 PM"></div>
-                </div>
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Lunch Break (Mins)</label><input type="number" id="weekLunchMins" value="60" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
+    <main id="dashboard-views" class="space-y-4 sm:space-y-6" aria-live="polite">
+        <div class="card h-64 animate-pulse"></div>
+        <div class="card h-64 animate-pulse"></div>
+    </main>
+</div>
+
+<!-- Profile -->
+<div id="onboardingModal" class="modal" role="dialog" aria-modal="true" aria-label="Edit profile">
+    <div class="modal-card">
+        <button data-close class="modal-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+        <h2 class="modal-title">Edit profile</h2>
+        <div class="space-y-4 mb-6">
+            <div><label class="label" for="onboardName">Full name</label><input type="text" id="onboardName" maxlength="120" class="input"></div>
+            <div><label class="label" for="onboardTitle">Position / title</label><input type="text" id="onboardTitle" maxlength="120" class="input" placeholder="e.g. IT Intern"></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label class="label" for="onboardShiftStart">Shift start</label><input type="text" id="onboardShiftStart" class="pick-time input"></div>
+                <div><label class="label" for="onboardShiftEnd">Shift end</label><input type="text" id="onboardShiftEnd" class="pick-time input"></div>
             </div>
-            <button onclick="saveWeekShiftOverride()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-colors">Save Week Override</button>
         </div>
-    </div>
-
-    <!-- Single Log Modal -->
-    <div id="singleLogModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl relative">
-            <button onclick="toggleModal('singleLogModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Add Daily Log</h2>
-            <div class="space-y-4 mb-6">
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Week Label</label><input type="text" id="sWeek" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" placeholder="e.g. Week 1"></div>
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Date</label><input type="text" id="sDate" class="flatpickr-date w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                <div class="flex items-center gap-2 mb-2">
-                    <input type="checkbox" id="sNa" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" onchange="toggleSingleNA()">
-                    <label for="sNa" class="text-sm font-semibold text-slate-700 dark:text-slate-300">Mark as N/A (Absent/Holiday)</label>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Time In</label><input type="text" id="sTimeIn" class="flatpickr-time w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Time Out</label><input type="text" id="sTimeOut" class="flatpickr-time w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                </div>
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Lunch Break (Mins)</label><input type="number" id="sLunch" value="60" min="0" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-            </div>
-            <button onclick="submitSingleLog()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-colors">Save Log</button>
-        </div>
-    </div>
-
-    <!-- Batch Weekly Modal -->
-    <div id="weeklyLogModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 w-full max-w-3xl shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <button onclick="toggleModal('weeklyLogModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Batch Weekly Entry</h2>
-            <div class="grid grid-cols-2 gap-4 mb-6">
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Week Label</label><input type="text" id="bWeek" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" placeholder="Week 1"></div>
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Start Date (Monday)</label><input type="text" id="wStartDate" class="flatpickr-date w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-            </div>
-            <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl mb-6">
-                <div class="grid grid-cols-12 gap-2 mb-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">
-                    <div class="col-span-3">Day</div><div class="col-span-3">Time In</div><div class="col-span-3">Time Out</div><div class="col-span-3">Lunch (m)</div>
-                </div>
-                <div id="batchRows" class="space-y-3"></div>
-            </div>
-            <button onclick="submitBatchLogs()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition-colors">Save Entire Week</button>
-        </div>
-    </div>
-
-    <!-- Edit Log Modal -->
-    <div id="editLogModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl relative">
-            <button onclick="toggleModal('editLogModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Edit Log</h2>
-            <input type="hidden" id="editLogId">
-            <div class="space-y-4 mb-6">
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Week Label</label><input type="text" id="eWeek" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Date</label><input type="text" id="eDate" class="flatpickr-date w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Time In</label><input type="text" id="eTimeIn" class="flatpickr-time w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Time Out</label><input type="text" id="eTimeOut" class="flatpickr-time w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                </div>
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Lunch Break (Mins)</label><input type="number" id="eLunch" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-            </div>
-            <button onclick="submitEditLog()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-colors">Update Log</button>
-        </div>
-    </div>
-
-    <!-- Print Settings Modal -->
-    <div id="printSettingsModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl relative">
-            <button onclick="toggleModal('printSettingsModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Print Document</h2>
-            <div class="space-y-4 mb-6">
-                <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Company / Org Name</label><input type="text" id="inputCompName" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Supervisor Name</label><input type="text" id="inputSupName" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                    <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Supervisor Title</label><input type="text" id="inputSupTitle" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"></div>
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 mt-4">Select Weeks to Include</label>
-                    <div id="weekCheckboxes" class="max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl p-2 bg-slate-50 dark:bg-slate-900"></div>
-                </div>
-            </div>
-            <button onclick="executePrint()" class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white font-bold py-3 rounded-xl transition-colors">Generate PDF</button>
-        </div>
-    </div>
-
-    <!-- Delete Confirmations & Logout -->
-    <div id="deleteConfirmModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center">
-            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Delete Log?</h3>
-            <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm">This action cannot be undone.</p>
-            <div class="flex gap-3"><button onclick="toggleModal('deleteConfirmModal')" class="flex-1 px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-white rounded-lg font-semibold transition-colors">Cancel</button><button id="confirmDeleteBtn" class="flex-1 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors">Delete</button></div>
-        </div>
-    </div>
-    
-    <div id="deleteWeekConfirmModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center">
-            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Delete Entire Week?</h3>
-            <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm">You are about to delete all logs for <span id="deleteWeekTargetName" class="font-bold text-slate-800 dark:text-slate-200"></span>. This cannot be undone.</p>
-            <div class="flex gap-3"><button onclick="toggleModal('deleteWeekConfirmModal')" class="flex-1 px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-white rounded-lg font-semibold transition-colors">Cancel</button><button onclick="executeDeleteWeek()" class="flex-1 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors">Delete Week</button></div>
-        </div>
-    </div>
-
-    <div id="logoutConfirmModal" class="modal-overlay">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center">
-            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Sign out</h3>
-            <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm">Are you sure you want to log out?</p>
-            <div class="flex gap-3"><button onclick="toggleModal('logoutConfirmModal')" class="flex-1 px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-white rounded-lg font-semibold transition-colors">Cancel</button><a href="/logout" class="flex-1 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors inline-block text-center leading-loose">Logout</a></div>
-        </div>
-    </div>
-
-    <!-- PRINT TEMPLATE -->
-    <div class="print-only official-doc">
-        <!-- JS will dynamically inject the header and pages here -->
-        <div id="print-data-container"></div>
+        <button onclick="busy(this, saveProfile)" class="btn btn-primary w-full">Save profile</button>
     </div>
 </div>
 
-<!-- FORCED MODAL & PRINT CSS OVERRIDE -->
-<style>
-    .modal-overlay {
-        position: fixed !important;
-        inset: 0 !important;
-        background-color: rgba(15, 23, 42, 0.75) !important;
-        backdrop-filter: blur(4px) !important;
-        z-index: 9999 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        opacity: 0;
-        pointer-events: none;
-        padding: 1rem !important;
-        transition: opacity 0.2s ease-in-out !important;
-    }
-    .modal-overlay.active {
-        opacity: 1 !important;
-        pointer-events: auto !important;
-    }
+<!-- Schedule and holidays -->
+<div id="calendarModal" class="modal" role="dialog" aria-modal="true" aria-label="Schedule and holidays">
+    <div class="modal-card !max-w-lg">
+        <button data-close class="modal-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+        <h2 class="modal-title">Schedule and holidays</h2>
+        <div class="space-y-6">
+            <div>
+                <span class="label">Working days</span>
+                <p class="hint mb-3">The days you report to the office.</p>
+                <div class="flex flex-wrap gap-2" id="workDaysCheckboxes"></div>
+            </div>
+            <div>
+                <label class="label" for="gracePeriodInput">Grace period (minutes)</label>
+                <p class="hint mb-2">Arriving this late still counts from your shift start.</p>
+                <input type="number" id="gracePeriodInput" min="0" max="240" inputmode="numeric" class="input">
+            </div>
+            <div>
+                <label class="label" for="customHolDates">Add days off</label>
+                <p class="hint mb-2">Leave, typhoon, special holidays. Pick one date or a range.</p>
+                <input type="text" id="customHolDates" class="pick-range input mb-2" placeholder="Select a date or range">
+                <div class="flex gap-2">
+                    <input type="text" id="customHolName" maxlength="80" class="input" placeholder="Reason, e.g. ASEAN Summit" aria-label="Reason">
+                    <button onclick="addCustomHolidays()" class="btn btn-soft">Add</button>
+                </div>
+            </div>
+            <div>
+                <span class="label">Days off and holidays</span>
+                <ul id="holidayList" class="text-sm max-h-48 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-200 dark:divide-slate-700"></ul>
+            </div>
+        </div>
+        <button onclick="saveCalendarSettings()" class="btn btn-primary w-full mt-6">Save schedule</button>
+    </div>
+</div>
 
-    @media print {
-        .modal-overlay {
-            display: none !important;
-            opacity: 0 !important;
-            visibility: hidden !important;
-        }
-    }
-</style>
+<!-- Shift for one week -->
+<div id="editWeekModal" class="modal" role="dialog" aria-modal="true" aria-label="Edit week shift">
+    <div class="modal-card">
+        <button data-close class="modal-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+        <h2 class="modal-title">Shift for <span id="targetWeekName"></span></h2>
+        <p class="hint mb-4">Replaces your usual shift and lunch for every log in this week.</p>
+        <div class="space-y-4 mb-6">
+            <div class="grid grid-cols-2 gap-3">
+                <div><label class="label" for="weekShiftStart">Start</label><input type="text" id="weekShiftStart" class="pick-time input"></div>
+                <div><label class="label" for="weekShiftEnd">End</label><input type="text" id="weekShiftEnd" class="pick-time input"></div>
+            </div>
+            <div><label class="label" for="weekLunchMins">Lunch break (minutes)</label><input type="number" id="weekLunchMins" min="0" inputmode="numeric" class="input"></div>
+        </div>
+        <button onclick="saveWeekShift()" class="btn btn-primary w-full">Save week shift</button>
+        <button id="resetWeekShiftBtn" onclick="resetWeekShift()" class="btn btn-soft w-full mt-2">Use my usual shift</button>
+    </div>
+</div>
 
-<script src="/static/js/app.js?version=grace_period"></script>
+<!-- Add daily log -->
+<div id="singleLogModal" class="modal" role="dialog" aria-modal="true" aria-label="Add daily log">
+    <div class="modal-card">
+        <button data-close class="modal-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+        <h2 class="modal-title">Add daily log</h2>
+        <div class="space-y-4 mb-6">
+            <div><label class="label" for="sWeek">Week label</label><input type="text" id="sWeek" maxlength="80" class="input" placeholder="e.g. Week 1"></div>
+            <div><label class="label" for="sDate">Date</label><input type="text" id="sDate" class="pick-date input" placeholder="Select a date"></div>
+            <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300"><input type="checkbox" id="sNa" class="check" onchange="toggleSingleNA()">Mark as N/A (absent or holiday)</label>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label class="label" for="sTimeIn">Time in</label><input type="text" id="sTimeIn" class="pick-time input"></div>
+                <div><label class="label" for="sTimeOut">Time out</label><input type="text" id="sTimeOut" class="pick-time input"></div>
+            </div>
+            <div><label class="label" for="sLunch">Lunch break (minutes)</label><input type="number" id="sLunch" value="60" min="0" inputmode="numeric" class="input"></div>
+        </div>
+        <button onclick="busy(this, submitSingleLog)" class="btn btn-primary w-full">Save log</button>
+    </div>
+</div>
+
+<!-- Batch entry -->
+<div id="weeklyLogModal" class="modal" role="dialog" aria-modal="true" aria-label="Batch weekly entry">
+    <div class="modal-card !max-w-2xl">
+        <button data-close class="modal-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+        <h2 class="modal-title">Batch weekly entry</h2>
+        <div class="grid sm:grid-cols-2 gap-3 mb-5">
+            <div><label class="label" for="bWeek">Week label</label><input type="text" id="bWeek" maxlength="80" class="input" placeholder="e.g. Week 1"></div>
+            <div><label class="label" for="wStartDate">Start date (Monday)</label><input type="text" id="wStartDate" class="pick-date input" placeholder="Select a date"></div>
+        </div>
+        <div class="grid grid-cols-[2.5rem_1fr_1fr_4rem] sm:grid-cols-[6rem_1fr_1fr_6rem] gap-2 items-center mb-2 hint font-semibold">
+            <span>Day</span><span>Time in</span><span>Time out</span><span>Lunch (m)</span>
+        </div>
+        <div id="batchRows" class="space-y-2"></div>
+        <p class="hint mt-3 mb-5">Days left blank are saved as N/A.</p>
+        <button onclick="busy(this, submitBatchLogs)" class="btn btn-primary w-full">Save week</button>
+    </div>
+</div>
+
+<!-- Edit log -->
+<div id="editLogModal" class="modal" role="dialog" aria-modal="true" aria-label="Edit log">
+    <div class="modal-card">
+        <button data-close class="modal-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+        <h2 class="modal-title">Edit log</h2>
+        <div class="space-y-4 mb-6">
+            <div><label class="label" for="eWeek">Week label</label><input type="text" id="eWeek" maxlength="80" class="input"></div>
+            <div><label class="label" for="eDate">Date</label><input type="text" id="eDate" class="pick-date input"></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label class="label" for="eTimeIn">Time in</label><input type="text" id="eTimeIn" class="pick-time input" placeholder="N/A"></div>
+                <div><label class="label" for="eTimeOut">Time out</label><input type="text" id="eTimeOut" class="pick-time input" placeholder="N/A"></div>
+            </div>
+            <div><label class="label" for="eLunch">Lunch break (minutes)</label><input type="number" id="eLunch" min="0" inputmode="numeric" class="input"></div>
+        </div>
+        <button onclick="busy(this, submitEditLog)" class="btn btn-primary w-full">Update log</button>
+    </div>
+</div>
+
+<!-- Export -->
+<div id="exportModal" class="modal" role="dialog" aria-modal="true" aria-label="Export PDF">
+    <div class="modal-card !max-w-2xl">
+        <button data-close class="modal-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+        <h2 class="modal-title">Export PDF</h2>
+        <div class="grid sm:grid-cols-2 gap-x-6 gap-y-5">
+            <div class="space-y-3">
+                <div><label class="label" for="xCompany">Company / organization</label><input type="text" id="xCompany" data-setting="company_name" maxlength="200" class="input"></div>
+                <div>
+                    <span class="label">Company logo</span>
+                    <div class="flex items-center gap-2">
+                        <img id="logoPreview" alt="Current logo" class="hidden h-10 max-w-[7rem] object-contain rounded bg-white">
+                        <label class="btn btn-soft cursor-pointer"><span id="logoBtnText">Upload logo</span><input type="file" id="logoUpload" class="sr-only" accept="image/*" onchange="uploadLogo(this)"></label>
+                        <button id="removeLogoBtn" onclick="busy(this, removeLogo)" class="btn-icon hidden" aria-label="Remove logo"><svg class="icon"><use href="#i-trash"/></svg></button>
+                    </div>
+                </div>
+                <div><label class="label" for="xSupName">Supervisor name</label><input type="text" id="xSupName" data-setting="supervisor_name" maxlength="200" class="input" placeholder="Blank leaves a line to write on"></div>
+                <div><label class="label" for="xSupTitle">Supervisor title</label><input type="text" id="xSupTitle" data-setting="supervisor_title" maxlength="200" class="input" placeholder="Supervisor"></div>
+            </div>
+            <div class="space-y-3">
+                <div><label class="label" for="xPaper">Paper size</label>
+                    <select id="xPaper" data-setting="paper_size" class="input">
+                        <option value="a4">A4 (210 × 297 mm)</option>
+                        <option value="letter">Letter / short bond (8.5 × 11 in)</option>
+                        <option value="long">Folio / long bond (8.5 × 13 in)</option>
+                        <option value="legal">Legal (8.5 × 14 in)</option>
+                        <option value="a5">A5 (148 × 210 mm)</option>
+                    </select></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="label" for="xOrientation">Orientation</label>
+                        <select id="xOrientation" data-setting="orientation" class="input"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+                    <div><label class="label" for="xPerPage">Weeks per page</label>
+                        <select id="xPerPage" data-setting="weeks_per_page" class="input"><option value="0">Best fit</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+                </div>
+                <div><label class="label" for="xSignatures">Signature lines</label>
+                    <select id="xSignatures" data-setting="signatures" class="input"><option value="week">After every week</option><option value="page">Once per page (fits more)</option></select></div>
+            </div>
+            <div class="sm:col-span-2">
+                <div class="flex items-center justify-between mb-1"><span class="label !mb-0">Weeks to include</span>
+                    <button onclick="toggleAllWeeks()" id="toggleWeeksBtn" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline py-1">Clear all</button></div>
+                <div id="weekCheckboxes" class="max-h-40 overflow-y-auto grid sm:grid-cols-2 border border-slate-200 dark:border-slate-700 rounded-xl p-1"></div>
+            </div>
+        </div>
+        <p id="exportSummary" role="status" class="my-4 text-sm font-semibold text-slate-600 dark:text-slate-300"></p>
+        <div class="grid grid-cols-2 gap-2">
+            <button id="printBtn" onclick="runExport('print')" class="btn btn-soft"><svg class="icon"><use href="#i-print"/></svg>Print</button>
+            <button id="downloadBtn" onclick="runExport('download')" class="btn btn-primary"><svg class="icon"><use href="#i-file"/></svg>Download PDF</button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmations -->
+<div id="deleteConfirmModal" class="modal" role="dialog" aria-modal="true" aria-label="Delete">
+    <div class="modal-card !max-w-sm text-center">
+        <h2 id="deleteTitle" class="text-xl font-bold text-slate-900 dark:text-white mb-2"></h2>
+        <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm">This cannot be undone.</p>
+        <div class="grid grid-cols-2 gap-3"><button data-close class="btn btn-soft">Cancel</button><button onclick="busy(this, executeDelete)" class="btn btn-danger">Delete</button></div>
+    </div>
+</div>
+<div id="logoutConfirmModal" class="modal" role="dialog" aria-modal="true" aria-label="Log out">
+    <div class="modal-card !max-w-sm text-center">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Log out?</h2>
+        <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm">Your logs and settings stay in your account.</p>
+        <div class="grid grid-cols-2 gap-3"><button data-close class="btn btn-soft">Cancel</button><button onclick="busy(this, logout)" class="btn btn-danger">Log out</button></div>
+    </div>
+</div>
+
+<div id="toast" role="alert" class="fixed top-4 inset-x-4 pointer-events-none mx-auto max-w-sm z-[60] hidden rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg text-center"></div>
+
+<noscript>DTRLog needs JavaScript to run.</noscript>
 </body>
 </html>

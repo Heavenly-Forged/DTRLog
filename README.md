@@ -5,10 +5,10 @@ A modern, cloud-synced Daily Time Record (DTR) system designed for interns and s
 ## ✨ Key Features
 
 * **Smart Time Calculation:** Automatically enforces strict shift boundaries (e.g., 07:30 AM - 06:30 PM). It intelligently trims early-ins and late-outs to maintain accurate net hours without manual adjustment.
-* **Cloud-Synced Profiles:** User settings, custom target requirements (e.g., 300 hours), and uploaded company logos are securely stored in the cloud database and synced across all devices.
+* **Cloud-Synced Everything:** Logs, profile, target hours, logo, schedule, holidays, grace period, week shifts, archived weeks, and export details are stored in the cloud database and follow you to every device.
 * **Google OAuth2 Login:** Secure, passwordless authentication using Google accounts.
 * **Dynamic Progress Tracking:** Visual circular and linear progress bars that update instantly based on custom internship hour requirements.
-* **Print-Ready PDF Exports:** Automatically formats weekly logs into clean tables, fitting multiple weeks per page to save paper, complete with auto-generated signature blocks at the bottom of each week.
+* **Print-Ready PDF Exports:** Generates a real PDF in A4, Letter, Long (8.5 x 13), Legal, or A5, portrait or landscape. Fits as many weeks per page as stay readable, repeats the header on every page, and adds signature lines per week or per page.
 * **Batch Logging & Editing:** Quickly input entire weeks of data at once, search for specific dates, and edit or delete logs on the fly.
 * **Responsive UI & Dark Mode:** Built with Tailwind CSS for a seamless experience on both mobile and desktop, featuring a one-click dark/light mode toggle.
 
@@ -62,6 +62,12 @@ SECRET_KEY=your_random_secret_session_key
 uvicorn main:app --reload
 ```
 Open your browser and navigate to `http://127.0.0.1:8000`.
+
+### 6. Changing Styles
+Tailwind is compiled ahead of time into `static/css/app.css` (compiling it in the browser made the site slow). The compiled file is committed, so deployment needs no extra step. After adding or changing Tailwind classes in the HTML or JS, rebuild it (requires Node.js):
+```bash
+npx tailwindcss@3.4.17 -c tailwind/tailwind.config.js -i tailwind/input.css -o static/css/app.css --minify
+```
 
 ## ☁️ Deployment Notes (Render & Neon)
 This application is fully optimized for cloud deployment. 
