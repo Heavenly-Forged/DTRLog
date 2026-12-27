@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  .dark { color-scheme: dark; }
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  :focus-visible { @apply outline-none ring-2 ring-blue-500 ring-offset-2 ring-offset-white dark:ring-offset-slate-900; }
+}
+
+@layer components {
+  .card { @apply bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-60 disabled:cursor-not-allowed; }
+  .btn-primary { @apply bg-blue-600 hover:bg-blue-700 text-white; }
+  .btn-dark { @apply bg-slate-800 hover:bg-slate-900 dark:bg-slate-600 dark:hover:bg-slate-500 text-white; }
+  .btn-soft { @apply bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-100; }
+  .btn-danger { @apply bg-red-600 hover:bg-red-700 text-white; }
+  .btn-icon { @apply inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-xl text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors; }
+  .btn-week { @apply rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors; }
+  .icon { @apply w-5 h-5 shrink-0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .label { @apply block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1; }
+  .hint { @apply text-xs text-slate-500 dark:text-slate-400; }
+  /* 16px text on phones stops iOS from zooming in when a field is focused. */
+  .input { @apply w-full min-w-0 px-3 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 disabled:opacity-50; }
+  .check { @apply w-4 h-4 shrink-0 rounded accent-blue-600; }
+
+  /* Closed dialogs are display:none, so they cost nothing while the page scrolls. */
+  .modal { @apply fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4; background: rgb(15 23 42 / .7); }
+  .modal.active { @apply flex; animation: fade .12s ease-out; }
+  .modal-card { @apply relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-800 p-5 sm:p-7 shadow-2xl; }
+  .modal-title { @apply text-xl font-bold text-slate-900 dark:text-white mb-5 pr-10; }
+  .modal-close { @apply btn-icon absolute top-3 right-3; }
+
+  /* Weeks that are off screen are not laid out or painted until scrolled to. */
+  .week-card { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+}
+
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+@media print { .no-print { display: none !important; } }
